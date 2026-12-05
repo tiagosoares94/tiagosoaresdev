@@ -1,0 +1,361 @@
+/*
+Theme Name: Tiago Soares
+Theme URI: https://tiagosoares.dev
+Author: Tiago Soares
+Description: Dark, neon-accented, accessible single-page block theme. Content lives in patterns, so the whole site is versioned in Git.
+Version: 1.3.0
+Requires at least: 6.6
+Requires PHP: 8.1
+License: GPL-2.0-or-later
+Text Domain: tiagosoares
+*/
+
+:root {
+	--neon: var(--wp--preset--color--neon);
+	--neon-2: var(--wp--preset--color--neon-2);
+	--surface: var(--wp--preset--color--surface);
+	--border: var(--wp--preset--color--border);
+	--muted: var(--wp--preset--color--muted);
+	--mono: var(--wp--preset--font-family--mono);
+	--neon-rgb: 0 240 181;
+	--neon-2-rgb: 255 79 216;
+	--glow: 0 0 0.5rem rgb(var(--neon-rgb) / 0.45), 0 0 1.5rem rgb(var(--neon-rgb) / 0.2);
+	--glow-2: 0 0 0.5rem rgb(var(--neon-2-rgb) / 0.45), 0 0 1.5rem rgb(var(--neon-2-rgb) / 0.2);
+	--header-bg: rgb(11 13 18 / 0.75);
+	--grid-line: rgb(255 255 255 / 0.035);
+	--radius: 12px;
+	color-scheme: dark;
+}
+
+/* ---------- Light theme (toggled via html[data-theme], set before paint) ---------- */
+
+html[data-theme="light"] {
+	--wp--preset--color--base: #f6f7f9;
+	--wp--preset--color--surface: #ffffff;
+	--wp--preset--color--border: #dde1ea;
+	--wp--preset--color--contrast: #0f1320;
+	--wp--preset--color--muted: #4a5368;
+	--wp--preset--color--neon: #007a5e;
+	--wp--preset--color--neon-2: #b3128f;
+	--neon-rgb: 0 122 94;
+	--neon-2-rgb: 179 18 143;
+	--glow: 0 0 0 transparent;
+	--glow-2: 0 0 0 transparent;
+	--header-bg: rgb(246 247 249 / 0.8);
+	--grid-line: rgb(15 19 32 / 0.05);
+	color-scheme: light;
+}
+
+/* ---------- Base ---------- */
+
+html { scroll-behavior: smooth; }
+
+body {
+	background-image:
+		radial-gradient(50rem 28rem at 90% -5%, rgb(var(--neon-2-rgb) / 0.10), transparent 60%),
+		radial-gradient(45rem 28rem at -5% 0%, rgb(var(--neon-rgb) / 0.09), transparent 60%);
+	background-repeat: no-repeat;
+}
+
+::selection { background: var(--neon); color: var(--wp--preset--color--base); }
+
+:focus-visible {
+	outline: 2px solid var(--neon);
+	outline-offset: 3px;
+	box-shadow: var(--glow);
+}
+
+section[id] { scroll-margin-top: 5rem; }
+
+/* ---------- Header ---------- */
+
+header.wp-block-template-part {
+	position: sticky;
+	top: 0;
+	z-index: 10;
+	border-bottom: 1px solid var(--border);
+}
+
+/* The blur lives on a pseudo-element: backdrop-filter on the header itself would make it the
+   containing block for position:fixed children, trapping the mobile menu overlay inside it. */
+header.wp-block-template-part::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--header-bg);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+.admin-bar header.wp-block-template-part { top: var(--wp-admin--admin-bar--height, 32px); }
+
+/* Below 600px the admin bar scrolls away (position: absolute), so the header must stick to 0. */
+@media (max-width: 600px) {
+	.admin-bar header.wp-block-template-part { top: 0; }
+}
+
+.wp-block-site-title a { color: inherit; text-decoration: none; }
+.wp-block-site-title a::before { content: "~/"; content: "~/" / ""; color: var(--neon); }
+
+.wp-block-navigation a,
+.lang-switch a {
+	color: var(--muted);
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 6px;
+	transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.wp-block-navigation a:hover,
+.wp-block-navigation a:focus-visible,
+.lang-switch a:hover {
+	color: var(--neon);
+	text-decoration-color: var(--neon);
+}
+
+/* Header controls: language switch + theme toggle */
+
+.header-controls {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	font-family: var(--mono);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.lang-switch { display: flex; gap: 0.25rem; align-items: center; }
+.lang-switch a { padding: 0.25rem 0.35rem; border-radius: 4px; }
+.lang-switch a[aria-current] { color: var(--neon); }
+.lang-switch .sep { color: var(--border); }
+
+.theme-toggle {
+	display: inline-grid;
+	place-items: center;
+	width: 2.25rem;
+	height: 2.25rem;
+	padding: 0;
+	border: 1px solid var(--border);
+	border-radius: 50%;
+	background: transparent;
+	color: var(--wp--preset--color--contrast);
+	cursor: pointer;
+	transition: border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.theme-toggle:hover { border-color: var(--neon); color: var(--neon); box-shadow: var(--glow); }
+.theme-toggle svg { width: 1.1rem; height: 1.1rem; }
+.theme-toggle .icon-moon { display: none; }
+html[data-theme="light"] .theme-toggle .icon-sun { display: none; }
+html[data-theme="light"] .theme-toggle .icon-moon { display: block; }
+
+/* Mobile: one compact row; links go into the navigation overlay */
+
+.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item__content {
+	font-size: var(--wp--preset--font-size--large);
+}
+
+@media (max-width: 599px) {
+	.wp-block-site-title { font-size: 0.95rem; }
+	.lang-switch .region { display: none; }
+	.header-controls { gap: 0.5rem; }
+}
+
+/* ---------- Section titles: "01. About" ---------- */
+
+main { counter-reset: section; }
+
+h2.section-title::before {
+	counter-increment: section;
+	content: "0" counter(section) ". ";
+	content: "0" counter(section) ". " / "";
+	color: var(--neon);
+	text-shadow: var(--glow);
+}
+
+.site-section { border-top: 1px solid var(--border); }
+
+/* ---------- Hero ---------- */
+
+.hero {
+	position: relative;
+	padding-block: clamp(5rem, 16vh, 9rem);
+}
+
+.hero::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background-image:
+		linear-gradient(var(--grid-line) 1px, transparent 1px),
+		linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+	background-size: 48px 48px;
+	mask-image: radial-gradient(ellipse at 20% 50%, #000 20%, transparent 70%);
+}
+
+.prompt { font-family: var(--mono); color: var(--neon); }
+
+.prompt::after {
+	content: "▋";
+	content: "▋" / "";
+	margin-left: 0.25rem;
+	animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.role {
+	font-family: var(--mono);
+	color: var(--neon);
+	text-shadow: var(--glow);
+}
+
+.lead { max-width: 40rem; color: var(--muted); }
+
+/* ---------- Buttons ---------- */
+
+.wp-element-button,
+.wp-block-button__link { transition: box-shadow 0.2s, transform 0.2s; }
+
+.wp-block-button__link:hover { box-shadow: var(--glow); transform: translateY(-1px); }
+
+.wp-block-button.is-style-outline .wp-block-button__link {
+	background: transparent;
+	color: var(--neon);
+	border: 1px solid var(--neon);
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 1.5rem;
+	transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.card:hover { border-color: rgb(var(--neon-rgb) / 0.5); box-shadow: 0 0 2rem rgb(var(--neon-rgb) / 0.08); }
+
+.card h3 { font-size: var(--wp--preset--font-size--medium); margin: 0 0 0.5rem; }
+.card p { margin: 0; color: var(--muted); }
+
+.stat .stat-value {
+	font-family: var(--mono);
+	font-size: var(--wp--preset--font-size--x-large);
+	font-weight: 700;
+	color: var(--neon);
+	text-shadow: var(--glow);
+	margin-bottom: 0.25rem;
+}
+
+.about-text p { max-width: 38rem; }
+
+/* ---------- Experience timeline ---------- */
+
+.timeline {
+	position: relative;
+	padding-left: 2rem;
+	border-left: 1px solid var(--border);
+	margin-left: 0.5rem;
+}
+
+.job { position: relative; }
+
+.job::before {
+	content: "";
+	position: absolute;
+	left: calc(-2rem - 8.5px); /* 16px dot (12 + 2×2 border) centered on the 1px line */
+	top: 1.9rem;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: var(--wp--preset--color--base);
+	border: 2px solid var(--neon);
+	box-shadow: var(--glow);
+}
+
+.job.is-past::before { border-color: var(--neon-2); box-shadow: var(--glow-2); }
+
+.job h3 { font-size: var(--wp--preset--font-size--large); margin: 0; }
+.job .company { font-family: var(--mono); color: var(--neon-2); margin: 0.25rem 0 0; }
+.job p:not(.company):not(.meta) { color: var(--wp--preset--color--contrast); }
+.job ul:not(.tags) { color: var(--muted); padding-left: 1.2rem; }
+.job ul:not(.tags) li::marker { color: var(--neon); content: "▹  "; }
+
+.meta { font-family: var(--mono); font-size: var(--wp--preset--font-size--small); color: var(--muted); }
+
+/* ---------- Tags ---------- */
+
+ul.tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	list-style: none;
+	padding: 0;
+	margin: 1rem 0 0;
+}
+
+ul.tags li {
+	font-family: var(--mono);
+	font-size: 0.8rem;
+	color: var(--neon);
+	background: rgb(var(--neon-rgb) / 0.07);
+	border: 1px solid rgb(var(--neon-rgb) / 0.25);
+	border-radius: 999px;
+	padding: 0.2rem 0.75rem;
+}
+
+/* ---------- Terminal ---------- */
+
+.terminal {
+	background: #07080c;
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 2.75rem 1.5rem 1.5rem;
+	position: relative;
+	font-size: 0.85rem;
+	line-height: 1.8;
+	overflow-x: auto;
+	color: #e8eaf2; /* the terminal stays dark in both themes */
+}
+
+.terminal::before {
+	content: "";
+	position: absolute;
+	top: 1rem;
+	left: 1.25rem;
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #ff5f57;
+	box-shadow: 16px 0 #febc2e, 32px 0 #28c840;
+}
+
+.terminal .t-prompt { color: #00f0b5; }
+.terminal .t-key { color: #ff4fd8; }
+.terminal .t-dim { color: #9aa3b8; }
+
+/* ---------- Contact ---------- */
+
+.contact-cta { text-align: center; }
+.contact-cta .lead { margin-inline: auto; }
+.contact-cta .wp-block-buttons { justify-content: center; }
+
+/* ---------- Motion preferences ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+	html { scroll-behavior: auto; }
+	.prompt::after { animation: none; }
+	*, *::before, *::after { transition: none !important; }
+}
+
+/* Header layout */
+@media (max-width: 599px) {
+	.header-right .wp-block-navigation { order: 2; }
+}
+
+/* Sections receive focus programmatically after menu navigation; no ring around the whole section. */
+section[tabindex="-1"]:focus { outline: none; box-shadow: none; }

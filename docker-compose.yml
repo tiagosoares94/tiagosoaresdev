@@ -1,0 +1,66 @@
+# Local environment that mirrors production (Ubuntu 24.04 LTS):
+# Nginx 1.24 + PHP-FPM 8.3 + MySQL 8.0.
+# Nginx serves static files and forwards .php requests to PHP-FPM over FastCGI.
+
+x-wp-env: &wp-env
+  WORDPRESS_DB_HOST: db
+  WORDPRESS_DB_NAME: ${MYSQL_DATABASE}
+  WORDPRESS_DB_USER: ${MYSQL_USER}
+  WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+  WORDPRESS_DEBUG: "1"
+
+x-wp-volumes: &wp-volumes
+  - wp_core:/var/www/html
+  - ./wp-content/themes/tiagosoares:/var/www/html/wp-content/themes/tiagosoares
+
+services:
+  nginx:
+    image: nginx:1.24-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - wp_core:/var/www/html:ro
+      - ./wp-content/themes/tiagosoares:/var/www/html/wp-content/themes/tiagosoares:ro
+      # Mount the folder, not the file: editors replace files on save and a
+      # single-file bind mount would keep pointing at the old one.
+      - ./nginx:/etc/nginx/conf.d:ro
+    depends_on:
+      - php
+
+  php:
+    # Official WordPress image: PHP-FPM 8.3 + required extensions + OPcache.
+    # On first start it copies WordPress core into the wp_core volume.
+    image: wordpress:php8.3-fpm
+    environment: *wp-env
+    volumes: *wp-volumes
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      retries: 20
+
+  # WP-CLI, run on demand: docker compose run --rm wpcli wp <command>
+  wpcli:
+    image: wordpress:cli-php8.3
+    user: "33:33" # same uid as www-data in the php container
+    environment: *wp-env
+    volumes: *wp-volumes
+    depends_on:
+      - php
+    profiles: ["cli"]
+
+volumes:
+  wp_core:
+  db_data:
