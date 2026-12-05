@@ -12,7 +12,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"className":"lead","fontSize":"large"} -->
-<p class="lead has-large-font-size">Open to remote, full-time roles. The best way to reach me is LinkedIn.</p>
+<p class="lead has-large-font-size">Let's chat. Whether it's a role, a project or just WordPress, drop me a message on LinkedIn.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->

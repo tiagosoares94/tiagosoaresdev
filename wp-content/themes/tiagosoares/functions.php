@@ -98,8 +98,11 @@ add_action(
 	function () {
 		$version = wp_get_theme()->get( 'Version' );
 
-		// Version in the URL busts browser and Cloudflare caches on each release.
-		wp_enqueue_style( 'tiagosoares', get_stylesheet_uri(), array(), $version );
+		// The stylesheet is small (~3.5 KB compressed) and this is a one-page site, so it is inlined
+		// in <head>: no render-blocking request. The HTML itself is cached at the Cloudflare edge.
+		wp_register_style( 'tiagosoares', false, array(), $version );
+		wp_enqueue_style( 'tiagosoares' );
+		wp_add_inline_style( 'tiagosoares', (string) file_get_contents( get_theme_file_path( 'style.css' ) ) );
 		wp_enqueue_script(
 			'tiagosoares',
 			get_theme_file_uri( 'assets/js/site.js' ),
