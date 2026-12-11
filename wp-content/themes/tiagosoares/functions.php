@@ -41,7 +41,7 @@ if(location.pathname===<?php echo wp_json_encode( $home ); ?>&&!(s&&s.getItem('l
  */
 add_filter(
 	'language_attributes',
-	function ( $output ) {
+	function () {
 		return 'pt' === tiagosoares_lang() ? 'lang="pt-BR"' : 'lang="en-US"';
 	}
 );
@@ -67,17 +67,17 @@ add_action(
 		// Link previews (LinkedIn, WhatsApp, Slack, X): Open Graph + Twitter card, one image per language.
 		$is_pt = 'pt' === tiagosoares_lang();
 		$og    = array(
-			'og:type'         => 'website',
-			'og:site_name'    => 'Tiago Soares',
-			'og:title'        => wp_get_document_title(),
-			'og:description'  => $description,
-			'og:url'          => $is_pt ? home_url( '/pt/' ) : home_url( '/' ),
-			'og:locale'       => $is_pt ? 'pt_BR' : 'en_US',
+			'og:type'             => 'website',
+			'og:site_name'        => 'Tiago Soares',
+			'og:title'            => wp_get_document_title(),
+			'og:description'      => $description,
+			'og:url'              => $is_pt ? home_url( '/pt/' ) : home_url( '/' ),
+			'og:locale'           => $is_pt ? 'pt_BR' : 'en_US',
 			'og:locale:alternate' => $is_pt ? 'en_US' : 'pt_BR',
-			'og:image'        => get_theme_file_uri( $is_pt ? 'assets/og/og-pt.png' : 'assets/og/og-en.png' ),
-			'og:image:width'  => '1200',
-			'og:image:height' => '630',
-			'og:image:alt'    => $is_pt ? 'Tiago Soares, Desenvolvedor WordPress Sênior' : 'Tiago Soares, Senior WordPress Developer',
+			'og:image'            => get_theme_file_uri( $is_pt ? 'assets/og/og-pt.png' : 'assets/og/og-en.png' ),
+			'og:image:width'      => '1200',
+			'og:image:height'     => '630',
+			'og:image:alt'        => $is_pt ? 'Tiago Soares, Desenvolvedor WordPress Sênior' : 'Tiago Soares, Senior WordPress Developer',
 		);
 		foreach ( $og as $property => $content ) {
 			printf( '<meta property="%s" content="%s">' . "\n", esc_attr( $property ), esc_attr( $content ) );
@@ -102,7 +102,7 @@ add_action(
 		// in <head>: no render-blocking request. The HTML itself is cached at the Cloudflare edge.
 		wp_register_style( 'tiagosoares', false, array(), $version );
 		wp_enqueue_style( 'tiagosoares' );
-		wp_add_inline_style( 'tiagosoares', (string) file_get_contents( get_theme_file_path( 'style.css' ) ) );
+		wp_add_inline_style( 'tiagosoares', (string) file_get_contents( get_theme_file_path( 'style.css' ) ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local theme file, inlined for performance.
 		wp_enqueue_script(
 			'tiagosoares',
 			get_theme_file_uri( 'assets/js/site.js' ),
