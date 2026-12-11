@@ -1,6 +1,12 @@
 # tiagosoares.dev
 
+[![PHPCS](https://github.com/tiagosoares94/tiagosoaresdev/actions/workflows/phpcs.yml/badge.svg)](https://github.com/tiagosoares94/tiagosoaresdev/actions/workflows/phpcs.yml)
+[![License: GPL v2](https://img.shields.io/badge/License-GPL_v2-blue.svg)](LICENSE)
+[![Live site](https://img.shields.io/badge/live-tiagosoares.dev-00E5A0)](https://tiagosoares.dev)
+
 My personal site: a single-page résumé built with WordPress, hosted on AWS EC2 behind Cloudflare.
+
+[![Screenshot of tiagosoares.dev](docs/screenshot.jpg)](https://tiagosoares.dev)
 
 ## Stack
 
@@ -88,7 +94,7 @@ sudo -u www-data wp core install --url=https://tiagosoares.dev --title="Tiago So
   --admin_user=<user> --admin_password='<password>' --admin_email=<email> --skip-email
 
 # Theme from Git, symlinked so a deploy is just `git pull`.
-# The repo is private: the server clones it with a read-only deploy key.
+# The server clones it with a read-only deploy key (no write access from production).
 ssh-keygen -t ed25519 -f ~/.ssh/tiagosoaresdev_deploy -N "" -C "deploy@tiagosoares.dev"
 cat ~/.ssh/tiagosoaresdev_deploy.pub   # GitHub → repo Settings → Deploy keys → Add (read-only)
 printf 'Host github.com\n  IdentityFile ~/.ssh/tiagosoaresdev_deploy\n  IdentitiesOnly yes\n' >> ~/.ssh/config
@@ -129,9 +135,17 @@ curl -sI https://tiagosoares.dev | grep -i cf-cache-status   # HIT from the seco
 ```
 Then PageSpeed Insights / Lighthouse and axe for accessibility.
 
+## Code quality
+
+Every push runs [PHP_CodeSniffer](https://github.com/PHPCSStandards/PHP_CodeSniffer) with the [WordPress Coding Standards](https://github.com/WordPress/WordPress-Coding-Standards) (`WordPress-Extra`) on GitHub Actions. The ruleset lives in `phpcs.xml.dist`.
+
 ## Updating the site
 
 ```bash
 ssh ubuntu@<server> 'cd /var/www/tiagosoaresdev && git pull'   # uses the deploy key
 ```
 Then purge the Cloudflare cache (or wait for the edge TTL).
+
+## License
+
+[GPL-2.0](LICENSE), like WordPress itself.
