@@ -116,6 +116,25 @@ add_action(
 	}
 );
 
+// Cloudflare Web Analytics: cookieless (no consent banner needed), small beacon. Module scripts
+// are deferred by default. Only on the production host, so local Docker visits are not counted,
+// and not for logged-in users. The token is public by design (it ships in the page HTML).
+add_action(
+	'wp_footer',
+	function () {
+		if ( 'tiagosoares.dev' !== wp_parse_url( home_url(), PHP_URL_HOST ) || is_user_logged_in() ) {
+			return;
+		}
+		wp_print_script_tag(
+			array(
+				'type'           => 'module',
+				'src'            => 'https://static.cloudflareinsights.com/beacon.min.js',
+				'data-cf-beacon' => wp_json_encode( array( 'token' => 'c507e748ae4f4b6f8e7607a75f7f26a4' ) ),
+			)
+		);
+	}
+);
+
 add_action(
 	'after_setup_theme',
 	function () {
