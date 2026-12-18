@@ -3,7 +3,7 @@ Theme Name: Tiago Soares
 Theme URI: https://tiagosoares.dev
 Author: Tiago Soares
 Description: Dark, neon-accented, accessible single-page block theme. Content lives in patterns, so the whole site is versioned in Git.
-Version: 1.3.1
+Version: 1.4.1
 Requires at least: 6.6
 Requires PHP: 8.1
 License: GPL-2.0-or-later
@@ -201,7 +201,7 @@ h2.section-title::before {
 	content: "▋";
 	content: "▋" / "";
 	margin-left: 0.25rem;
-	animation: blink 1.1s steps(1) infinite;
+	animation: blink 1.1s steps(1) 4; /* stops after ~4.4s (WCAG 2.2.2) */
 }
 
 @keyframes blink { 50% { opacity: 0; } }
@@ -238,6 +238,47 @@ h2.section-title::before {
 }
 
 .card:hover { border-color: rgb(var(--neon-rgb) / 0.5); box-shadow: 0 0 2rem rgb(var(--neon-rgb) / 0.08); }
+
+/* Card icons: purely decorative pseudo-elements (nothing in the accessibility tree, no extra
+   request). The tile is ::before; the glyph is ::after, an SVG used as a mask so it takes the
+   theme's neon color in both dark and light modes. Glyphs adapted from Lucide (ISC license). */
+.card.has-icon {
+	position: relative;
+	transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.card.has-icon::before {
+	content: "";
+	display: block;
+	box-sizing: border-box;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin-bottom: 1rem;
+	border-radius: 10px;
+	background: rgb(var(--neon-rgb) / 0.08);
+	border: 1px solid rgb(var(--neon-rgb) / 0.25);
+}
+
+.card.has-icon::after {
+	content: "";
+	position: absolute;
+	top: calc(1.5rem + 0.625rem);
+	left: calc(1.5rem + 0.625rem);
+	width: 1.5rem;
+	height: 1.5rem;
+	background: var(--neon);
+	mask: var(--icon) center / contain no-repeat;
+	-webkit-mask: var(--icon) center / contain no-repeat;
+	transition: filter 0.2s;
+}
+
+.card.has-icon:hover { transform: translateY(-3px); }
+.card.has-icon:hover::after { filter: drop-shadow(0 0 4px rgb(var(--neon-rgb) / 0.8)); }
+
+.icon-blocks { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='7' rx='1'/%3E%3Crect x='14' y='3' width='7' height='7' rx='1'/%3E%3Crect x='3' y='14' width='7' height='7' rx='1'/%3E%3Crect x='14' y='14' width='7' height='7' rx='1'/%3E%3C/svg%3E"); }
+.icon-code { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m18 16 4-4-4-4'/%3E%3Cpath d='m6 8-4 4 4 4'/%3E%3Cpath d='m14.5 4-5 16'/%3E%3C/svg%3E"); }
+.icon-gauge { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 14 4-4'/%3E%3Cpath d='M3.34 19a10 10 0 1 1 17.32 0'/%3E%3C/svg%3E"); }
+.icon-server { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='2' width='20' height='8' rx='2'/%3E%3Crect x='2' y='14' width='20' height='8' rx='2'/%3E%3Cpath d='M6 6h.01'/%3E%3Cpath d='M6 18h.01'/%3E%3C/svg%3E"); }
 
 .card h3 { font-size: var(--wp--preset--font-size--medium); margin: 0 0 0.5rem; }
 .card p { margin: 0; color: var(--muted); }
@@ -344,12 +385,30 @@ ul.tags li {
 .contact-cta .lead { margin-inline: auto; }
 .contact-cta .wp-block-buttons { justify-content: center; }
 
+/* ---------- Scroll reveal ----------
+   site.js adds .reveal-ready to <html> and an IntersectionObserver adds .is-visible as each block
+   enters the viewport (once). Only opacity + translate animate (compositor-friendly, no layout
+   shift: translate does not move surrounding content). Without JS, or with prefers-reduced-motion,
+   .reveal-ready is never set and everything is simply visible. The hero (LCP) is not animated. */
+
+@keyframes reveal {
+	from { opacity: 0; translate: 0 2.5rem; }
+}
+
+.reveal-ready .reveal:not(.is-visible) { opacity: 0; }
+
+.reveal-ready .reveal.is-visible {
+	animation: reveal 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	animation-delay: calc(var(--reveal-i, 0) * 90ms);
+}
+
 /* ---------- Motion preferences ---------- */
 
 @media (prefers-reduced-motion: reduce) {
 	html { scroll-behavior: auto; }
 	.prompt::after { animation: none; }
 	*, *::before, *::after { transition: none !important; }
+	.reveal-ready .reveal { opacity: 1 !important; animation: none !important; }
 }
 
 /* Header layout */

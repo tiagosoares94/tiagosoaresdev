@@ -93,8 +93,8 @@
 
 <!-- wp:group {"layout":{"type":"grid","minimumColumnWidth":"14rem"}} -->
 <div class="wp-block-group">
-<!-- wp:group {"className":"card"} -->
-<div class="wp-block-group card">
+<!-- wp:group {"className":"card has-icon icon-blocks"} -->
+<div class="wp-block-group card has-icon icon-blocks">
 <!-- wp:heading {"level":4} -->
 <h4 class="wp-block-heading">Block themes &amp; Gutenberg</h4>
 <!-- /wp:heading -->
@@ -105,8 +105,8 @@
 </div>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"card"} -->
-<div class="wp-block-group card">
+<!-- wp:group {"className":"card has-icon icon-code"} -->
+<div class="wp-block-group card has-icon icon-code">
 <!-- wp:heading {"level":4} -->
 <h4 class="wp-block-heading">Figma to WordPress</h4>
 <!-- /wp:heading -->
@@ -117,8 +117,8 @@
 </div>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"card"} -->
-<div class="wp-block-group card">
+<!-- wp:group {"className":"card has-icon icon-gauge"} -->
+<div class="wp-block-group card has-icon icon-gauge">
 <!-- wp:heading {"level":4} -->
 <h4 class="wp-block-heading">Performance &amp; accessibility</h4>
 <!-- /wp:heading -->
@@ -129,8 +129,8 @@
 </div>
 <!-- /wp:group -->
 
-<!-- wp:group {"className":"card"} -->
-<div class="wp-block-group card">
+<!-- wp:group {"className":"card has-icon icon-server"} -->
+<div class="wp-block-group card has-icon icon-server">
 <!-- wp:heading {"level":4} -->
 <h4 class="wp-block-heading">Hosting &amp; infrastructure</h4>
 <!-- /wp:heading -->

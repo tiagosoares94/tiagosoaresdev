@@ -62,4 +62,34 @@
 	} );
 
 	syncToggle();
+
+	// Reveal on scroll: blocks fade and slide in once as they enter the viewport. Skipped for
+	// prefers-reduced-motion and for browsers without IntersectionObserver (content stays visible).
+	// Blocks already on screen when the script runs are left as they are, so nothing flickers.
+	const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+	if ( ! reduceMotion && 'IntersectionObserver' in window ) {
+		const targets = document.querySelectorAll( 'main h2.section-title, main .card, main .job, main .terminal' );
+		const observer = new IntersectionObserver(
+			( entries ) => {
+				// Blocks that enter together (e.g. cards in one row) are staggered by 90ms each.
+				entries.filter( ( entry ) => entry.isIntersecting ).forEach( ( entry, i ) => {
+					entry.target.style.setProperty( '--reveal-i', String( Math.min( i, 4 ) ) );
+					entry.target.classList.add( 'is-visible' );
+					observer.unobserve( entry.target );
+				} );
+			},
+			{ rootMargin: '0px 0px -10% 0px' }
+		);
+
+		targets.forEach( ( el ) => {
+			el.classList.add( 'reveal' );
+			if ( el.getBoundingClientRect().top < window.innerHeight ) {
+				el.classList.add( 'is-visible' );
+				el.style.animation = 'none'; // already visible: no entrance animation
+				return;
+			}
+			observer.observe( el );
+		} );
+		root.classList.add( 'reveal-ready' );
+	}
 } )();
